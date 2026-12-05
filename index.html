@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinuC用語4択クイズ（レベル1〜2 全100用語完全版）</title>
+<script>
+  (function() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 180; canvas.height = 180;
+    const ctx = canvas.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, "#0078d4");
+    grad.addColorStop(1, "#004578");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 54px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🐧", 90, 80);
+    ctx.font = "bold 34px sans-serif";
+    ctx.fillText("LinuC", 90, 136);
+    const link = document.createElement("link");
+    link.rel = "apple-touch-icon";
+    link.href = canvas.toDataURL("image/png");
+    document.head.appendChild(link);
+  })();
+</script>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 16px; background: #f0f4f8; margin: 0; }
+  .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .stats-bar { background: #e9ecef; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #495057; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .stats-actions { display: flex; gap: 6px; }
+  .weak-list-btn { background: #0078d4; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .reset-btn { background: none; border: 1px solid #adb5bd; color: #6c757d; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; text-align: left; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-label { font-size: 11px; color: #666; font-weight: bold; }
+  .select-box { padding: 7px 8px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; background: #fff; color: #004578; font-weight: bold; cursor: pointer; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #666; min-height: 24px; }
+  .badges { display: flex; gap: 6px; align-items: center; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+  .badge-cat { background: #4a5568; }
+  .badge-wrong { background: #e53e3e; }
+  .badge-review { background: #ff9800; }
+  .word-area { display: flex; justify-content: center; align-items: center; min-height: 80px; margin: 16px 0; padding: 0 8px; }
+  h1.term-mode { font-size: 24px; margin: 0; color: #004578; word-break: break-word; }
+  h1.desc-mode { font-size: 16px; line-height: 1.5; margin: 0; color: #004578; text-align: left; font-weight: bold; }
+  button.choice-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.4; text-align: left; border: none; border-radius: 8px; background: #004578; color: white; cursor: pointer; transition: background 0.15s; }
+  button.choice-btn:active { background: #0078d4; color: white; }
+  button.choice-btn:disabled { background: #cbd5e0; color: #4a5568; cursor: not-allowed; }
+  button.choice-btn.correct-choice { background: #2f855a !important; color: white !important; font-weight: bold; }
+  button.choice-btn.wrong-choice { background: #c53030 !important; color: white !important; }
+  .key-num { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+  #feedback-area { display: none; margin-top: 15px; text-align: left; }
+  #result { font-weight: bold; font-size: 16px; margin: 0 0 10px 0; line-height: 1.4; white-space: pre-line; text-align: center; }
+  .tip-box { background: #ebf8ff; border-left: 4px solid #0078d4; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: #2d3748; margin-bottom: 12px; }
+  .tip-title { font-weight: bold; color: #005a9e; display: block; margin-bottom: 4px; font-size: 12px; }
+  .next-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  .restart-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .sub-btn { background: #004578; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .shortcut-hint { font-size: 11px; color: #888; margin-top: 14px; }
+  #weak-list-view { display: none; text-align: left; }
+  .weak-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
+  .weak-header h2 { font-size: 18px; margin: 0; color: #004578; }
+  .weak-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+  .weak-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .weak-word { font-weight: bold; font-size: 15px; color: #004578; }
+  .weak-count-tag { background: #e53e3e; color: white; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+  .weak-cat-tag { background: #edf2f7; color: #4a5568; font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+  .weak-answer { font-size: 13px; color: #2d3748; margin-bottom: 6px; font-weight: bold; }
+  .weak-tip { font-size: 12.5px; color: #555; background: #ebf8ff; padding: 8px; border-radius: 4px; border-left: 3px solid #0078d4; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="stats-bar">
+    <span id="mastered-count">習得済み: 0 / 100用語</span>
+    <div class="stats-actions">
+      <button class="weak-list-btn" id="toggle-view-btn" onclick="toggleWeakListView()">📊 苦手一覧</button>
+      <button class="reset-btn" onclick="resetProgress()">リセット</button>
+    </div>
+  </div>
+
+  <div id="quiz-view">
+    <div class="controls-grid">
+      <div class="control-group">
+        <span class="control-label">カテゴリー絞り込み</span>
+        <select id="category-select" class="select-box" onchange="changeFilter()">
+          <option value="ALL">全カテゴリー（100用語）</option>
+          <option value="システム・起動">システム起動・カーネル</option>
+          <option value="ファイル・ストレージ">ファイル・LVM・RAID</option>
+          <option value="パッケージ・プロセス">パッケージ・プロセス管理</option>
+          <option value="ネットワーク">ネットワーク・FW・SSH</option>
+          <option value="DNS・Web・プロキシ">DNS・Web・プロキシ</option>
+          <option value="メール・ファイル共有">メール・Samba・NFS</option>
+          <option value="認証・仮想化・HA">LDAP・PAM・仮想化・HA</option>
+          <option value="セキュリティ・監視">セキュリティ・性能分析</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <span class="control-label">出題モード（苦手優先）</span>
+        <select id="mode-select" class="select-box" onchange="changeFilter()">
+          <option value="normal">用語 → 説明</option>
+          <option value="reverse">説明 → 用語（逆転）</option>
+          <option value="random">ランダム（ミックス）</option>
+          <option value="weak">苦手克服（誤答ありのみ）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="header">
+      <span id="progress">問題 1 / 10</span>
+      <div class="badges">
+        <span id="cat-badge" class="badge badge-cat">システム・起動</span>
+        <span id="wrong-badge" class="badge badge-wrong" style="display:none;">誤答 0回</span>
+        <span id="review-badge" class="badge badge-review" style="display:none;">復習モード</span>
+      </div>
+    </div>
+
+    <div class="word-area">
+      <h1 id="word" class="term-mode">systemd / systemctl</h1>
+    </div>
+
+    <div id="choices"></div>
+
+    <div id="feedback-area">
+      <p id="result"></p>
+      <div class="tip-box">
+        <span class="tip-title">💡 試験での使い分け・重要ポイント</span>
+        <span id="tip-text"></span>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="goNextQuestion()">次の問題へ ➔ (Enter)</button>
+    </div>
+
+    <div class="shortcut-hint">⌨️ PC操作: [1]〜[4]キーで回答 ／ [Enter]キーで次へ進む</div>
+  </div>
+
+  <div id="weak-list-view">
+    <div class="weak-header">
+      <h2 id="weak-list-title">📊 苦手用語ランキング（0件）</h2>
+      <button class="weak-list-btn" onclick="toggleWeakListView()">クイズに戻る</button>
+    </div>
+    <div id="weak-list-container"></div>
+  </div>
+</div>
+
+<script>
+  const QUESTIONS_PER_ROUND = 10;
+  const wordList = [
+    // --- システム・起動 (14用語) ---
+    { category: "システム・起動", word: "systemd / systemctl", answer: "現在のLinux標準の初期化（PID 1）およびサービス管理システムと、その制御コマンド", tip: "enableは自動起動の有効化のみ（今すぐ起動はしない）、enable --now で有効化と即時起動を同時に行います。設定変更後は daemon-reload が必須です。" },
+    { category: "システム・起動", word: "GRUB2 (grub2-mkconfig)", answer: "OS起動時にカーネルをメモリに読み込むブートローダーと、設定ファイル（grub.cfg）を再生成するコマンド", tip: "/etc/default/grub を編集した後は、必ず grub2-mkconfig -o /boot/grub2/grub.cfg（Debian系は update-grub）を実行して反映させます。" },
+    { category: "システム・起動", word: "initramfs (dracut / mkinitrd)", answer: "ルートファイルシステムをマウントする前に必要なドライバやLVM/RAIDモジュールを読み込む初期RAMディスク", tip: "カーネルモジュールやストレージドライバを追加した際、dracut -f 等でinitramfsを再構築しないと起動時にルートFSを認識できずパニックになります。" },
+    { category: "システム・起動", word: "UEFI / ESP (EFIシステムパーティション)", answer: "従来のBIOSに代わるファームウェア規格と、ブートローダー（.efiファイル）を格納するFAT32フォーマット領域", tip: "ESPは通常 /boot/efi にマウントされ、GPTパーティションテーブルと組み合わせて2TB超のディスク起動に対応します。" },
+    { category: "システム・起動", word: "lsmod / modprobe / insmod / rmmod", answer: "カーネルモジュールの状態表示および依存関係を解決してロード・アンロードする管理コマンド群", tip: "insmodは依存関係を解決しませんが、modprobeは依存モジュールも自動ロードします。モジュールの起動時オプションは /etc/modprobe.d/ 配下に記述します。" },
+    { category: "システム・起動", word: "sysctl (/etc/sysctl.conf)", answer: "実行中のLinuxカーネルパラメータ（IPフォワード有効化や最大ファイル数など）を動的に参照・変更するコマンド", tip: "sysctl -w で一時変更、/etc/sysctl.conf や /etc/sysctl.d/*.conf に記述して sysctl -p を実行すると永続化されます。" },
+    { category: "システム・起動", word: "udev (udevadm)", answer: "ハードウェアデバイスの接続・切断を検知し、/dev 配下のデバイスファイルを動的に作成・管理する仕組み", tip: "カスタムルールは /etc/udev/rules.d/ に配置し、udevadm control --reload-rules で再読み込みします。" },
+    { category: "システム・起動", word: "journalctl (systemd-journald)", answer: "systemdが収集したバイナリ形式のシステムログ・サービスログを検索・閲覧するコマンド", tip: "-u ユニット名 で特定サービスのログ、-b で今回の起動ログ、-f でリアルタイム追跡ができます。永続化するには /var/log/journal ディレクトリを作成します。" },
+    { category: "システム・起動", word: "rsyslog (/etc/rsyslog.conf)", answer: "ファシリティ（機能）とプライオリティ（重要度）に基づきログをファイルやリモートサーバーへ振り分けるデーモン", tip: "「ファシリティ.プライオリティ 出力先」の形式で記述します。リモート転送時は @ホスト名（UDP）または @@ホスト名（TCP）を使います。" },
+    { category: "システム・起動", word: "logrotate (/etc/logrotate.conf)", answer: "肥大化するログファイルを定期的に世代交代・圧縮・削除するログローテーションツール", tip: "各サービスの個別設定は /etc/logrotate.d/ 配下に置きます。create（新規ファイル作成）や copytruncate（コピー後に元ファイルを空にする）がよく問われます。" },
+    { category: "システム・起動", word: "カーネルコンパイル (make menuconfig / make modules_install)", answer: "カーネルソースから機能を選択（.config生成）し、カーネル本体とモジュールをビルド・インストールする一連の手順", tip: "「make menuconfig → make → make modules_install → make install」の順番がLinuC 201の超頻出問題です。" },
+    { category: "システム・起動", word: "uname / dmesg / lspci / lsusb", answer: "カーネルバージョン確認（uname -r）、カーネルリングバッファ（起動時ハードウェア認識ログ）表示（dmesg）等の診断コマンド", tip: "ハードウェア認識エラーの調査には dmesg、PCIデバイス一覧は lspci、USBデバイス一覧は lsusb を使います。" },
+    { category: "システム・起動", word: "ランレベル / systemd ターゲット (multi-user.target / graphical.target)", answer: "システムの動作状態（CUIマルチユーザーやGUIモードなど）を定義するグループ単位", tip: "デフォルト起動ターゲットの変更は systemctl set-default multi-user.target、現在の切り替えは systemctl isolate を使います。" },
+    { category: "システム・起動", word: "Chrony / NTP (chronyc / ntpq)", answer: "ネットワーク経由でシステム時刻を正確に同期するデーモンおよび状態確認コマンド", tip: "chronyc sources -v で同期先NTPサーバーの状態を確認します（* が現在同期中、^? が到達不能）。ハードウェアクロックへの書き込みは hwclock -w です。" },
+
+    // --- ファイル・ストレージ前半 (11用語) ---
+    { category: "ファイル・ストレージ", word: "FHS (Filesystem Hierarchy Standard)", answer: "Linuxのディレクトリ構造と各ディレクトリの役割（/etc, /var, /usr, /opt, /proc, /sys 等）を定めた標準規格", tip: "/proc と /sys はメモリ上の仮想ファイルシステム（カーネル・デバイス情報）、/var はログやメールスプール等の可変データ、/etc は設定ファイルを格納します。" },
+    { category: "ファイル・ストレージ", word: "iノード (inode) / ハードリンク / シンボリックリンク (ln -s)", answer: "ファイルのメタデータ（所有者・権限・タイムスタンプ・データブロック位置）を管理する構造とリンク機能", tip: "ハードリンクは同じiノード番号を共有（異なるFS間・ディレクトリには作成不可）。シンボリックリンク（ln -s）は別のiノードを持ち、パス名を参照します。" },
+    { category: "ファイル・ストレージ", word: "chmod / chown / chgrp / umask", answer: "ファイルのアクセス権（rwx）・所有者・グループの変更および新規作成時のデフォルト権限マスク設定", tip: "ディレクトリ作成時の基準は777、ファイル作成時の基準は666から umask 値を引いたものがデフォルト権限になります（例：umask 022 ならファイルは 644）。" },
+    { category: "ファイル・ストレージ", word: "SUID / SGID / スティッキービット", answer: "実行ファイル所有者権限での実行（SUID:4000）、グループ継承（SGID:2000）、他人のファイル削除禁止（Sticky:1000）の特殊権限", tip: "/tmp ディレクトリにはスティッキービット（drwxrwxrwt）が設定されており、自分が所有するファイル以外は削除できないようになっています。" },
+    { category: "ファイル・ストレージ", word: "ACL (getfacl / setfacl)", answer: "従来の「所有者・グループ・その他」の枠を超え、特定のユーザーやグループ単位で細かくファイル権限を設定するアクセス制御リスト", tip: "setfacl -m u:user1:rw file で権限追加、getfacl で確認します。ls -l では権限の末尾に「+」が付きます。" },
+    { category: "ファイル・ストレージ", word: "chattr / lsattr", answer: "ext4等のファイルシステム固有の拡張属性（削除・変更不可の i 属性や追記専用の a 属性など）を設定・表示するコマンド", tip: "chattr +i file を設定すると、たとえ root ユーザーであってもそのファイルの削除・上書き・リネームが一切できなくなります。" },
+    { category: "ファイル・ストレージ", word: "fdisk / parted / gdisk", answer: "ストレージのパーティションテーブル（MBR または GPT）を作成・変更するパーティショニングツール", tip: "fdiskは主にMBR（2TB制限）向け、2TBを超える大容量ディスクやGPTパーティションの操作には parted または gdisk を使用します。" },
+    { category: "ファイル・ストレージ", word: "mkfs / fsck / xfs_repair / tune2fs", answer: "ファイルシステムの作成（フォーマット）、整合性チェック・修復、およびext系パラメータ調整を行うコマンド群", tip: "fsck や xfs_repair は必ず対象ファイルシステムをアンマウントした状態で実行します。XFSの修復には fsck ではなく xfs_repair を使います。" },
+    { category: "ファイル・ストレージ", word: "mount / umount / /etc/fstab / blkid", answer: "ファイルシステムの手動マウントと、起動時自動マウント設定（/etc/fstab）およびUUID確認（blkid）コマンド", tip: "デバイス名（/dev/sdb等）は起動順で変わる可能性があるため、/etc/fstab では blkid で調べた UUID= を指定するのが推奨です。" },
+    { category: "ファイル・ストレージ", word: "LVM (PV / VG / LV / lvextend)", answer: "複数の物理ディスクを束ね（VG）、柔軟にサイズ拡張やスナップショット作成ができる論理ボリューム管理機構", tip: "LVMサイズ拡張は「lvextend -L +10G /dev/vg/lv」の後に、必ずファイルシステム拡張（ext4は resize2fs、XFSは xfs_growfs）を実行します。" },
+    { category: "ファイル・ストレージ", word: "mdadm (ソフトウェア RAID 0 / 1 / 5 / 6 / 10)", answer: "LinuxカーネルのMDドライバを使ってソフトウェアRAIDアレイの構築・監視・障害ディスク交換を行う管理コマンド", tip: "RAID 0（ストライピング・冗長性なし）、RAID 1（ミラーリング）、RAID 5（パリティ分散・最低3台）、RAID 6（二重パリティ・最低4台）の特徴が頻出です。" },
+    // --- ファイル・ストレージ後半 (7用語) ---
+    { category: "ファイル・ストレージ", word: "df / du / lsof / fuser", answer: "ディスク全体の空き容量確認（df）、ディレクトリ別使用量（du）、ファイルやポートを使用中のプロセス特定（lsof / fuser）", tip: "「umount時に target is busy と出てアンマウントできない」場合、lsof /mnt や fuser -vm /mnt で掴んでいるプロセスを特定します。" },
+    { category: "ファイル・ストレージ", word: "swap (mkswap / swapon / swapoff)", answer: "物理メモリ（RAM）が不足した際にストレージ領域を一時的な仮想メモリとして使用するスワップ領域の管理コマンド", tip: "swappiness カーネルパラメータ（vm.swappiness：0〜100）でスワップへの退避しやすさを調整します。" },
+    { category: "ファイル・ストレージ", word: "ディスククォータ (edquota / repquota / xfs_quota)", answer: "ユーザーまたはグループ単位で使用できるディスク容量やiノード数の上限（ソフト制限・ハード制限）を課す機能", tip: "ソフト制限を超過すると猶予期間（Grace period）のカウントダウンが始まり、ハード制限は1バイトも超えることができません。" },
+    { category: "ファイル・ストレージ", word: "autofs (オートマウンタ)", answer: "指定ディレクトリへアクセスした瞬間にNFSやSMB等を自動マウントし、一定時間無通信で自動アンマウントするサービス", tip: "マスターマップ（/etc/auto.master）に「マウントポイント親ディレクトリ」と「個別マップファイル（/etc/auto.misc等）」の対応を記述します。" },
+    { category: "ファイル・ストレージ", word: "tar / gzip / bzip2 / xz / cpio / dd", answer: "アーカイブ作成（tar）、各種圧縮コマンド、およびブロック単位での低レベルデータコピー・イメージ作成（dd）", tip: "tarのオプション：-z はgzip（.tar.gz）、-j はbzip2（.tar.bz2）、-J はxz（.tar.xz）。ddコマンドはディスク丸ごとのバックアップに頻出です。" },
+    { category: "ファイル・ストレージ", word: "rsync (-avz / --delete)", answer: "差分転送アルゴリズムを用いてローカル間やリモート（SSH経由）で高速にファイル同期・バックアップを行うコマンド", tip: "rsync -av --delete src/ dst/ のようにコピー元末尾に「/」を付けるか付けないかでディレクトリ階層が変わる点が試験の定番ひっかけです。" },
+    { category: "ファイル・ストレージ", word: "iSCSI (targetcli / iscsiadm)", answer: "TCP/IPネットワーク経由でSCSIコマンドをやり取りし、リモートストレージをローカルブロックデバイスとして認識させるプロトコル", tip: "ストレージ提供側を「ターゲット（targetcliで設定）」、接続するサーバー側を「イニシエーター（iscsiadmで探索・ログイン）」と呼びます。" },
+
+    // --- パッケージ・プロセス (18用語) ---
+    { category: "パッケージ・プロセス", word: "rpm / dnf / yum", answer: "Red Hat系（RHEL/AlmaLinux/Rocky等）の低レベルパッケージ操作（rpm）と依存関係を自動解決する高レベル管理ツール（dnf/yum）", tip: "rpm -qf ファイル名 で「そのファイルがどのパッケージからインストールされたか」、dnf provides ファイル名 で未インストールパッケージの検索ができます。" },
+    { category: "パッケージ・プロセス", word: "dpkg / apt / apt-cache", answer: "Debian / Ubuntu系の低レベルパッケージ操作（dpkg）とリポジトリから依存関係を自動解決するパッケージ管理コマンド（apt）", tip: "設定ファイルも含めて完全にパッケージを削除する場合は apt purge パッケージ名（または dpkg -P）を使用します。" },
+    { category: "パッケージ・プロセス", word: "ldd / ldconfig (/etc/ld.so.conf)", answer: "実行ファイルが依存する共有ライブラリ（.so）の表示（ldd）と、ライブラリキャッシュ（/etc/ld.so.cache）の更新（ldconfig）", tip: "独自の共有ライブラリパスを追加した場合は /etc/ld.so.conf.d/*.conf にパスを記載し、必ず ldconfig を実行してキャッシュを更新します。" },
+    { category: "パッケージ・プロセス", word: "ps / top / htop / pgrep / pstree", answer: "実行中プロセスのスナップショット表示（ps）、リアルタイムリソース監視（top）、プロセス名からのPID検索（pgrep）", tip: "ps aux で全ユーザーのプロセスを詳細表示。STAT列の「Z」はゾンビプロセス、「D」は割り込み不可スリープ（I/O待ち）を表します。" },
+    { category: "パッケージ・プロセス", word: "kill / killall / pkill / シグナル (SIGTERM 15 / SIGKILL 9 / SIGHUP 1)", answer: "プロセスIDや名前を指定してシグナルを送信し、終了や設定再読み込みを行わせるコマンド群", tip: "SIGTERM（15：デフォルト）は正常終了処理を行わせる穏やかな終了、SIGKILL（9）は強制即死、SIGHUP（1）はデーモンへの設定再読み込み指示によく使われます。" },
+    { category: "パッケージ・プロセス", word: "nice / renice", answer: "プロセスの実行優先度（ナイス値：-20〜19、小さいほど高優先度）を指定して起動（nice）または実行中に変更（renice）するコマンド", tip: "一般ユーザーはナイス値を増やす（優先度を下げる）ことしかできず、マイナス値（優先度を上げる）を指定できるのは root ユーザーのみです。" },
+    { category: "パッケージ・プロセス", word: "jobs / bg / fg / nohup / tmux / screen", answer: "フォアグラウンド・バックグラウンドのジョブ制御と、ログアウト後も処理を継続させるコマンド・仮想端末ツール", tip: "nohup コマンド & でハングアップシグナル（SIGHUP）を無視して出力を nohup.out へ保存。対話的セッション維持には tmux や screen を使います。" },
+    { category: "パッケージ・プロセス", word: "cron (crontab) / anacron / systemd.timer", answer: "分・時・日・月・曜日のスケジュールで定期ジョブを実行するデーモン（cron）と、電源断で逃したジョブを補完実行する仕組み（anacron）", tip: "crontab -e でユーザーごとのcron編集。アクセス制御は /etc/cron.allow（優先）と /etc/cron.deny で行います。" },
+    { category: "パッケージ・プロセス", word: "at / atq / atrm", answer: "指定した日時に1回限りコマンドを実行するジョブスケジューラ（atd）と、予約確認（atq）・削除（atrm）コマンド", tip: "定期繰り返しは cron、1回だけの予約実行（例：at 02:00 tomorrow）は at コマンドと使い分けます。" },
+    { category: "パッケージ・プロセス", word: "標準入力・標準出力・標準エラー出力 / リダイレクト (2>&1) / パイプ (|)", answer: "ファイルディスクリプタ（0:stdin, 1:stdout, 2:stderr）の入出力先切り替えとコマンド間データ受け渡し", tip: "cmd > out.txt 2>&1 で標準出力と標準エラー出力の両方を同じファイルへ書き込みます（順番が逆だと標準エラーが画面に出るので注意）。" },
+    { category: "パッケージ・プロセス", word: "grep / egrep / sed / awk / cut / sort / uniq", answer: "正規表現検索（grep）、ストリームテキスト置換・削除（sed）、列抽出・集計処理（awk）などのテキスト処理フィルタ群", tip: "uniq コマンドは「連続した重複行」しかまとめられないため、必ず事前に sort を通してから uniq をパイプで繋ぐのが試験の鉄則です。" },
+    { category: "パッケージ・プロセス", word: "find / xargs / locate / which", answer: "条件を指定したリアルタイムファイル検索（find）と、検索結果を引数リストに変換して別コマンドへ渡す（xargs）", tip: "find /var -name \"*.log\" -mtime +7 -delete で7日より古いログを削除。スペースを含むファイル名対策には find -print0 | xargs -0 を使います。" },
+    { category: "パッケージ・プロセス", word: "環境変数 (export / env / set) / シェル設定ファイル (.bashrc / .bash_profile)", answer: "子プロセスへ引き継がれる環境変数の設定と、ログインシェル・非ログインシェル起動時に読み込まれる初期化ファイル", tip: "ログインシェルでは /etc/profile → ~/.bash_profile の順で読み込まれ、対話型非ログインシェル（端末エミュレータ新規起動など）では ~/.bashrc が読み込まれます。" },
+    { category: "パッケージ・プロセス", word: "SSH ポートフォワーディング (ローカル転送 -L / リモート転送 -R / ダイナミック -D)", answer: "暗号化されたSSHトンネルを経由して他のTCPポート通信を安全に中継するトンネリング機能", tip: "ssh -L ローカルポート:宛先ホスト:宛先ポート 踏み台サーバー で、踏み台経由で内部DBやWeb管理画面へ安全にアクセスできます。" },
+    { category: "パッケージ・プロセス", word: "ssh-keygen / ssh-copy-id / ssh-agent / authorized_keys", answer: "公開鍵認証用の鍵ペア生成、公開鍵のリモートサーバー登録（~/.ssh/authorized_keys）、パスフレーズ保持エージェント", tip: "SSH公開鍵認証が失敗する原因No.1は権限過多。~/.ssh は 700、~/.ssh/authorized_keys と秘密鍵は 600 に設定する必要があります。" },
+    { category: "パッケージ・プロセス", word: "useradd / usermod / userdel / passwd / chage", answer: "Linuxユーザーアカウントの作成・属性変更・削除、およびパスワード有効期限ポリシー管理（chage）コマンド", tip: "useradd -m でホームディレクトリ自動作成（スケルトン /etc/skel をコピー）。アカウントロックは usermod -L または passwd -l です。" },
+    { category: "パッケージ・プロセス", word: "/etc/passwd / /etc/shadow / /etc/group / sudo (visudo)", answer: "ユーザー基本情報、暗号化パスワードと有効期限情報（/etc/shadow）、および特権コマンド委譲設定（/etc/sudoers）", tip: "/etc/sudoers の編集は必ず構文チェック機能付きの visudo コマンドを使用します。" },
+    { category: "パッケージ・プロセス", word: "locale / iconv / TZ (timedatectl)", answer: "言語・文字コード環境変数（LANG / LC_ALL）、ファイルの文字コード変換（iconv）、およびタイムゾーン管理（timedatectl）", tip: "LC_ALL を設定すると他のすべての LC_* および LANG の設定を上書きします。タイムゾーン変更は timedatectl set-timezone Asia/Tokyo です。" },
+    // --- ネットワーク (13用語) ---
+    { category: "ネットワーク", word: "ip コマンド (ip addr / ip route / ip link / ip neigh)", answer: "ネットワークインターフェースのIP設定、ルーティングテーブル、ARPキャッシュ（ip neigh）を管理する現行標準コマンド", tip: "従来の ifconfig / route / arp に代わる iproute2 パッケージの中核コマンド。デフォルトゲートウェイ追加は ip route add default via IPアドレス です。" },
+    { category: "ネットワーク", word: "nmcli / nmtui / NetworkManager", answer: "NetworkManagerをCUIコマンド（nmcli）やテキストUI（nmtui）から操作し、ネットワーク設定を永続化するツール", tip: "nmcli connection modify で設定を変更した後は、nmcli connection up 接続名 を実行して設定を反映させます。" },
+    { category: "ネットワーク", word: "ss / netstat", answer: "リッスン中のポート、確立済みTCP接続、ソケット統計情報、使用プロセスを表示するネットワーク診断コマンド", tip: "ss -tulnp（TCP/UDPのリッスンポートを名前解決せずPID付きで表示）はサーバー運用・試験ともに最頻出オプションです。" },
+    { category: "ネットワーク", word: "ping / traceroute / tracepath / mtr", answer: "ICMPを用いた死活監視（ping）と、宛先までのルーティング経路・各ホップの応答遅延を調査するコマンド群", tip: "mtr は ping と traceroute の機能を統合し、リアルタイムで各経由ルーターのパケットロス率と遅延を継続監視できます。" },
+    { category: "ネットワーク", word: "tcpdump / wireshark (tshark)", answer: "ネットワークインターフェースを通過するパケットをキャプチャ・フィルタリング・解析するパケットアナライザ", tip: "tcpdump -i eth0 -nn port 80 -w capture.pcap のように条件指定してファイル保存し、詳細解析を行えます。" },
+    { category: "ネットワーク", word: "iptables / nftables", answer: "LinuxカーネルのNetfilterフレームワークを操作し、パケットフィルタリングやNAT（IPマスカレード）を行うファイアウォール基盤", tip: "filterテーブルの3つの基本チェイン：INPUT（自ホスト宛）、OUTPUT（自ホスト発）、FORWARD（自ホストを経由して転送されるパケット）。" },
+    { category: "ネットワーク", word: "firewalld (firewall-cmd)", answer: "ゾーン（public / internal / dmz等）の概念を用いて動的にファイアウォールルールを管理するフロントエンドツール", tip: "firewall-cmd --permanent で永続設定を追加した後は、必ず firewall-cmd --reload を実行しないと現在の動作に反映されません。" },
+    { category: "ネットワーク", word: "ufw (Uncomplicated Firewall)", answer: "Ubuntu / Debian系で複雑なiptables/nftablesルールをシンプルなコマンドで管理できるファイアウォールツール", tip: "ufw allow 22/tcp や ufw enable で直感的に設定できます。" },
+    { category: "ネットワーク", word: "ボンディング (Network Bonding) / チーミング (Teaming)", answer: "複数の物理ネットワークインターフェース（NIC）を論理的に1つに束ね、冗長化（Active-Backup）や帯域拡張を行う技術", tip: "mode=1（active-backup）はスイッチ側の特別な設定不要でフェイルオーバー冗長化でき、mode=4（802.3ad / LACP）はスイッチ側でもLACP設定が必要です。" },
+    { category: "ネットワーク", word: "VLAN (802.1Q) / ブリッジ (brctl / bridge)", answer: "1つの物理NIC上でタグVLANによる論理ネットワーク分割（802.1Q）や、仮想スイッチ機能（Linuxブリッジ）を構成する技術", tip: "802.1Qモジュール（8021q）をロードし、eth0.10 のようなサブインターフェースを作成してVLAN IDを割り当てます。" },
+    { category: "ネットワーク", word: "/etc/hosts / /etc/resolv.conf / /etc/nsswitch.conf", answer: "ローカル静的ホスト名解決（hosts）、参照するDNSサーバー指定（resolv.conf）、および名前解決の検索順序制御（nsswitch.conf）", tip: "/etc/nsswitch.conf の「hosts: files dns」の記述により、まず /etc/hosts を参照し、見つからなければ DNS（resolv.conf）へ問い合わせます。" },
+    { category: "ネットワーク", word: "DHCP サーバー (isc-dhcp-server / dhcpd.conf)", answer: "ネットワーク上のクライアントへIPアドレス・サブネットマスク・ゲートウェイ・DNSサーバー情報を自動割り当てするサービス", tip: "DORAプロセス（Discover → Offer → Request → Acknowledge）の流れと、MACアドレスに基づく固定IP割り当て（hostブロック内の hardware ethernet / fixed-address）が頻出です。" },
+    { category: "ネットワーク", word: "OpenVPN / WireGuard", answer: "暗号化された仮想プライベートネットワーク（VPN）トンネルを構築し、拠点間接続やリモートアクセスを実現するソフトウェア", tip: "OpenVPNはTLS証明書ベースで柔軟性が高く、WireGuardはLinuxカーネルに統合された軽量・超高速なモダンVPNプロトコルです。" },
+
+    // --- DNS・Web・プロキシ (12用語) ---
+    { category: "DNS・Web・プロキシ", word: "BIND (named / named.conf / rndc)", answer: "Linuxで最も広く使われるDNSサーバーソフトウェアと、設定ファイルおよび制御コマンド（rndc）", tip: "ゾーンファイルの変更後はシリアル番号（Serial）を増やし、named-checkconf / named-checkzone で構文チェック後に rndc reload します。" },
+    { category: "DNS・Web・プロキシ", word: "DNS リソースレコード (A / AAAA / CNAME / MX / PTR / NS / SOA / TXT)", answer: "DNSゾーンファイルに記述する各種レコード（IPv4正引き、IPv6、別名、メール配送先、IP逆引き、権威DNS、ゾーン管理情報）", tip: "逆引き（PTRレコード）のゾーン名は「in-addr.arpa」（IPv6は ip6.arpa）でオクテットを逆順に記述します。CNAMEは他のレコード（MXやNS等）と同居できません。" },
+    { category: "DNS・Web・プロキシ", word: "dig / host / nslookup / whois", answer: "DNSサーバーへの名前解決クエリ送信、レコード種別指定検索（dig @DNSサーバー ドメイン MX）、権威応答確認を行う診断コマンド", tip: "dig +trace ドメイン名 でルートDNSサーバーから権威DNSサーバーまでの名前解決の階層的な委任プロセスをすべて追跡できます。" },
+    { category: "DNS・Web・プロキシ", word: "DNSSEC / TSIG / ゾーン転送 (AXFR / IXFR)", answer: "公開鍵暗号によるDNS応答の改ざん検知（DNSSEC）と、プライマリ・セカンダリDNS間の安全なゾーン同期（TSIG / AXFR）", tip: "ゾーン転送を許可するセカンダリDNSのIPは named.conf の allow-transfer で制限し、TSIG（共通鍵認証）で認証を行います。" },
+    { category: "DNS・Web・プロキシ", word: "Apache HTTP Server (httpd / apache2 / .htaccess)", answer: "モジュール構造とディレクトリ単位の設定（.htaccess）に対応した代表的なオープンソースWebサーバー", tip: "MPM（マルチプロセッシングモジュール）の選択（prefork / worker / event）や、apachectl configtest（httpd -t）による構文チェックが頻出です。" },
+    { category: "DNS・Web・プロキシ", word: "Nginx (nginx.conf / リバースプロキシ / 負荷分散)", answer: "非同期イベント駆動アーキテクチャによりC10K問題を解決し、高速な静的配信・リバースプロキシ・L7ロードバランシングを行うWebサーバー", tip: "upstream ブロックでバックエンドサーバー群を定義し、proxy_pass でリバースプロキシ転送を行います。設定反映前のチェックは nginx -t です。" },
+    { category: "DNS・Web・プロキシ", word: "バーチャルホスト (名前ベース / IPベース)", answer: "1台のWebサーバー（ApacheやNginx）上で複数の異なるドメイン名やWebサイトを同時にホストする機能", tip: "現在の主流は「名前ベースバーチャルホスト」で、HTTPリクエストの Host ヘッダを見て適切なサイト（ServerName / server_name）へ振り分けます。" },
+    { category: "DNS・Web・プロキシ", word: "TLS/SSL 証明書 (OpenSSL / Let's Encrypt / Certbot)", answer: "HTTPS通信の暗号化とサーバー実在証明のための秘密鍵・CSR（証明書署名要求）・公開鍵証明書の発行・管理ツール", tip: "openssl req -new でCSRを作成し、CAから発行されたサーバー証明書と中間CA証明書を組み合わせてWebサーバーへ設定します。" },
+    { category: "DNS・Web・プロキシ", word: "Squid (squid.conf / acl / http_access)", answer: "HTTP/HTTPS通信のキャッシュによる高速化と、URL・IP・時間帯に基づくアクセス制御を行うフォワードプロキシサーバー", tip: "squid.conf では「acl で条件を定義し、http_access allow/deny で上から順に評価する（最初に一致したルールが適用される）」点が超頻出です。" },
+    { category: "DNS・Web・プロキシ", word: "HAProxy", answer: "TCP（L4）およびHTTP（L7）の高度な負荷分散・ヘルスチェック・SSL終端を提供する高性能ロードバランサー", tip: "frontend（クライアント側の待ち受け設定）と backend（振り分け先サーバー群とアルゴリズム：roundrobin / leastconn等）に分けて設定します。" },
+    { category: "DNS・Web・プロキシ", word: "Keepalived (VRRP)", answer: "VRRPプロトコルを用いて複数サーバー間で仮想IPアドレス（VIP）を共有し、マスター障害時にバックアップへ自動フェイルオーバーする冗長化ツール", tip: "NginxやHAProxyなどのロードバランサーを2台構成で冗長化し、単一障害点（SPOF）をなくす構成で定番のツールです。" },
+    { category: "DNS・Web・プロキシ", word: "Let's Encrypt / ACME プロトコル", answer: "ACMEプロトコルを用いてドメイン所有権を自動検証し、無料のDV（ドメイン認証）SSL/TLS証明書を自動発行・更新する認証局", tip: "Certbotコマンド等と組み合わせて90日有効期限の証明書をcron/systemd.timerで自動更新します。" },
+    // --- メール・ファイル共有 (9用語) ---
+    { category: "メール・ファイル共有", word: "Postfix (main.cf / master.cf / postqueue)", answer: "高いセキュリティと処理性能を持つ標準的なMTA（メール転送エージェント：SMTPサーバー）", tip: "設定確認は postconf -n（デフォルトから変更された設定のみ表示）、メールキューの確認は postqueue -p（または mailq）、再送信は postqueue -f です。" },
+    { category: "メール・ファイル共有", word: "Dovecot (IMAP / POP3 / Maildir)", answer: "メールボックスからクライアントへメールを配信するセキュアなMDA / IMAP・POP3サーバー", tip: "メール保存形式は、1通1ファイルでロック競合に強い「Maildir形式」が現在の標準です（1ファイルに全メールを追記する mbox形式 との比較が頻出）。" },
+    { category: "メール・ファイル共有", word: "SPF / DKIM / DMARC / STARTTLS", answer: "送信元IP検証（SPF）、電子署名による改ざん検知（DKIM）、認証失敗時のポリシー宣言（DMARC）による送信ドメイン認証技術", tip: "いずれもDNSのTXTレコードにポリシーや公開鍵を公開してなりすましメール（スパム・フィッシング）を防止します。" },
+    { category: "メール・ファイル共有", word: "/etc/aliases (newaliases) / ~/.forward", answer: "システム全体のメール転送先・メーリングリスト定義（/etc/aliases）と、一般ユーザー個人の転送設定ファイル（~/.forward）", tip: "/etc/aliases を編集した後は、必ず newaliases（または postalias /etc/aliases）を実行してデータベース（aliases.db）を更新します。" },
+    { category: "メール・ファイル共有", word: "Samba (smbd / nmbd / smb.conf / testparm / pdbedit)", answer: "Linux上でWindowsのSMB/CIFSファイル共有およびActive Directoryドメイン参加・DC機能を提供するソフトウェア", tip: "SambaユーザーはLinuxシステムユーザーと別にパスワード管理（smbpasswd -a ユーザー名 または pdbedit）が必要です。設定チェックは testparm です。" },
+    { category: "メール・ファイル共有", word: "NFS (Network File System / /etc/exports / exportfs)", answer: "Linux/UNIX間でネットワーク経由のファイルシステム共有を行うプロトコルと、公開設定ファイル（/etc/exports）", tip: "no_root_squash（クライアントのroot権限をそのまま許可・危険）と root_squash（nobodyへマッピング・デフォルト安全設定）の違いが超頻出です。" },
+    { category: "メール・ファイル共有", word: "vsftpd / ProFTPD / SFTP", answer: "Linux向けFTPサーバーソフトウェアと、SSHサブシステム上で暗号化ファイル転送を行うセキュアなSFTP", tip: "通常のFTPはパスワードやデータが平文で流れるため、インターネット経由ではSSHベースの「SFTP」またはTLS暗号化の「FTPS」を使います。" },
+    { category: "メール・ファイル共有", word: "SMTP 認証 (SMTP-AUTH / SASL) / オープンリレー防止", answer: "外部ネットワークからのメール送信時にユーザー認証を要求し、スパム踏み台（不正中継）を防ぐ仕組み", tip: "Postfixの mynetworks には信頼できる内部ネットワークのみを指定し、外部からは SASL 認証通過時のみリレーを許可します。" },
+    { category: "メール・ファイル共有", word: "MariaDB / MySQL / PostgreSQL (基本運用・バックアップ)", answer: "Linuxサーバー上で動作する代表的なオープンソースRDBMSと、論理バックアップコマンド（mysqldump / pg_dump）", tip: "データベースの論理バックアップは mysqldump（MariaDB/MySQL）や pg_dump（PostgreSQL）を使い、SQLダンプファイルとして出力します。" },
+
+    // --- 認証・仮想化・HA (8用語) ---
+    { category: "認証・仮想化・HA", word: "OpenLDAP (slapd / LDIF / ldapsearch / ldapadd)", answer: "ディレクトリサービス（LDAP）のオープンソース実装と、エントリ定義テキスト形式（LDIF）および操作コマンド群", tip: "識別名（DN）は「uid=taro,ou=People,dc=example,dc=com」のように下位属性から上位ドメインへ向かって記述します。" },
+    { category: "認証・仮想化・HA", word: "PAM (Pluggable Authentication Modules / /etc/pam.d/)", answer: "アプリケーションごとの認証方式（パスワード強度・ログイン制限・LDAP連携等）をモジュール単位で柔軟に組み替える仕組み", tip: "管理フラグの4種類：required（失敗しても最後まで評価）、requisite（失敗した時点で即拒否）、sufficient（成功した時点で即許可）、optional。" },
+    { category: "認証・仮想化・HA", word: "SSSD (System Security Services Daemon)", answer: "LDAP、Active Directory、Kerberosなどの外部認証基盤への接続とオフラインキャッシュを一元管理するデーモン", tip: "現在のRHEL系・Ubuntu系でLinuxサーバーをActive DirectoryやOpenLDAPへ統合認証させる際の標準デーモンです。" },
+    { category: "認証・仮想化・HA", word: "KVM / QEMU / libvirt (virsh)", answer: "Linuxカーネルをハイパーバイザー化する完全仮想化技術（KVM）と、仮想マシン管理API・CLIツール（libvirt / virsh）", tip: "virsh list --all で全VM表示、virsh start / shutdown / autostart でVMの起動・停止・自動起動設定を行います。" },
+    { category: "認証・仮想化・HA", word: "Docker / Podman / containerd", answer: "OSレベルのコンテナ仮想化エンジン（Docker / デーモンレスでrootless実行可能なPodman）とコンテナランタイム", tip: "PodmanはDockerと互換性のあるCLIを持ちながら、デーモン不要かつ一般ユーザー権限（Rootless）でセキュアにコンテナを実行できるためRHEL系で標準採用されています。" },
+    { category: "認証・仮想化・HA", word: "Pacemaker / Corosync / STONITH", answer: "Linuxサーバー間でフェイルオーバー型HAクラスターを構築するリソースマネージャー（Pacemaker）とメッセージング層（Corosync）", tip: "スプリットブレイン（ネットワーク分断時に両系がアクティブになる状態）によるデータ破壊を防ぐため、異常ノードの電源を強制遮断する「STONITH（フェンシング）」が不可欠です。" },
+    { category: "認証・仮想化・HA", word: "DRBD (Distributed Replicated Block Device)", answer: "ネットワーク経由で2台のサーバーのブロックデバイス（ストレージ）をリアルタイムにミラーリング同期するカーネルモジュール", tip: "共有ストレージ（SAN）を用意できない2ノードHAクラスター構成において、Pacemakerと組み合わせてデータを同期する定番技術です。" },
+    { category: "認証・仮想化・HA", word: "cloud-init / Ansible", answer: "クラウドVM初回起動時の自動初期設定ツール（cloud-init）と、SSH経由でエージェントレスに構成管理を行う自動化ツール（Ansible）", tip: "AnsibleはYAML形式の「Playbook」にべき等性（何度実行しても同じ状態になる性質）を持たせてサーバー構築を自動化します。" },
+
+    // --- セキュリティ・監視 (8用語) ---
+    { category: "セキュリティ・監視", word: "SELinux (Enforcing / Permissive / Disabled / getenforce / setenforce)", answer: "カーネルレベルでプロセスやファイルに強制アクセス制御（MAC）を適用するセキュリティ機構", tip: "Enforcing（強制・ブロック）、Permissive（警告ログのみ記録して許可）、Disabled（無効）。コンテキスト確認は ls -Z / ps -Z、変更は chcon / restorecon です。" },
+    { category: "セキュリティ・監視", word: "AppArmor (aa-status / aa-enforce / aa-complain)", answer: "プログラムの実行ファイルパス単位でプロファイルを作成し、アクセス権限を制限するUbuntu/Debian系の強制アクセス制御（MAC）", tip: "iノードやラベルベースのSELinuxに対し、AppArmorは「ファイルパスベース」でプロファイルを定義するため設定が直感的です。" },
+    { category: "セキュリティ・監視", word: "GnuPG (GPG / gpg --gen-key / --encrypt / --sign)", answer: "公開鍵暗号方式を用いてファイルの暗号化・復号や電子署名・検証を行うオープンソースツール", tip: "ファイルを特定の受信者向けに暗号化する際は「受信者の公開鍵」を使い、電子署名を作成する際は「送信者自身の秘密鍵」を使います。" },
+    { category: "セキュリティ・監視", word: "Fail2ban", answer: "SSHやWebの認証失敗ログを監視し、短時間に一定回数以上失敗した攻撃元IPをファイアウォールで自動ブロックするツール", tip: "ブルートフォース攻撃（総当たり攻撃）対策として、/var/log/secure などを監視し一定時間IPをBANします。" },
+    { category: "セキュリティ・監視", word: "auditd (auditctl / ausearch / aureport)", answer: "ファイルアクセスやシステムコール、権限変更などの詳細なセキュリティ監査ログをカーネルレベルで記録するLinux監査フレームワーク", tip: "auditctl -w /etc/passwd -p wa のように特定ファイルの書き込み（w）・属性変更（a）を監視し、ausearch で検索します。" },
+    { category: "セキュリティ・監視", word: "vmstat / iostat / sar (sysstat) / free", answer: "CPU・メモリ・スワップ・ブロックI/Oの稼働統計をリアルタイムおよび履歴（sar）で分析するパフォーマンス監視コマンド", tip: "free -h で利用可能メモリ（available列）を確認。iostat はディスクI/Oボトルネック（%iowait）、sar は過去のシステム負荷履歴の分析に使います。" },
+    { category: "セキュリティ・監視", word: "ロードアベレージ (Load Average / uptime / w)", answer: "過去1分・5分・15分間にCPUの実行待ちおよび割り込み不可I/O待ち（D状態）にあった平均プロセス数", tip: "CPUコア数（nproc や lscpu で確認）に対してロードアベレージが常に上回っている場合、CPUまたはディスクI/Oがボトルネックになっています。" },
+    { category: "セキュリティ・監視", word: "ulimit (/etc/security/limits.conf)", answer: "ユーザーやプロセスが使用できるオープンファイル数（nofile）や最大プロセス数（nproc）などのリソース制限を設定する機能", tip: "高負荷なWebサーバーやDBで「Too many open files」エラーが出た場合、ulimit -n や /etc/security/limits.conf でファイルディスクリプタ上限を引き上げます。" }
+  ];
+
+  const MASTERED_STORAGE_KEY = "linuc_lv1_lv2_100words_mastered_v1";
+  const WRONG_COUNTS_STORAGE_KEY = "linuc_lv1_lv2_100words_wrong_v1";
+
+  let currentCategory = "ALL";
+  let currentMode = "normal";
+  let masteredWords = JSON.parse(localStorage.getItem(MASTERED_STORAGE_KEY)) || [];
+  let wrongCounts = JSON.parse(localStorage.getItem(WRONG_COUNTS_STORAGE_KEY)) || {};
+
+  let currentQueue = [];
+  let wrongWords = [];
+  let currentIndex = 0;
+  let isReviewMode = false;
+  let isWeakListOpen = false;
+  let isQuestionAnswered = false;
+
+  function shuffle(array) {
+    return array.slice().sort(() => Math.random() - 0.5);
+  }
+
+  function getFilteredList() {
+    if (currentCategory === "ALL") {
+      return wordList;
+    }
+    return wordList.filter(item => item.category === currentCategory);
+  }
+
+  function updateStats() {
+    const targetList = getFilteredList();
+    const masteredInCat = targetList.filter(item => masteredWords.includes(item.word)).length;
+    document.getElementById("mastered-count").textContent = `習得済み: ${masteredInCat} / ${targetList.length}用語`;
+  }
+  function toggleWeakListView() {
+    isWeakListOpen = !isWeakListOpen;
+    const quizView = document.getElementById("quiz-view");
+    const weakView = document.getElementById("weak-list-view");
+    const toggleBtn = document.getElementById("toggle-view-btn");
+
+    if (isWeakListOpen) {
+      quizView.style.display = "none";
+      weakView.style.display = "block";
+      toggleBtn.textContent = "✏️ クイズに戻る";
+      renderWeakList();
+    } else {
+      weakView.style.display = "none";
+      quizView.style.display = "block";
+      toggleBtn.textContent = "📊 苦手一覧";
+    }
+  }
+
+  function renderWeakList() {
+    const container = document.getElementById("weak-list-container");
+    const titleEl = document.getElementById("weak-list-title");
+
+    const weakItems = wordList
+      .filter(item => (wrongCounts[item.word] || 0) > 0)
+      .sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+
+    titleEl.textContent = `📊 苦手用語ランキング（${weakItems.length}件）`;
+    container.innerHTML = "";
+
+    if (weakItems.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:#666; padding:30px 0;">現在、間違えた用語はありません！<br>素晴らしいです！</p>`;
+      return;
+    }
+
+    weakItems.forEach((item, idx) => {
+      const count = wrongCounts[item.word];
+      const div = document.createElement("div");
+      div.className = "weak-item";
+      div.innerHTML = `
+        <div class="weak-item-top">
+          <div>
+            <span class="weak-cat-tag">${item.category}</span>
+            <span class="weak-word">${idx + 1}. ${item.word}</span>
+          </div>
+          <span class="weak-count-tag">誤答 ${count}回</span>
+        </div>
+        <div class="weak-answer">${item.answer}</div>
+        <div class="weak-tip">💡 ${item.tip}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function changeFilter() {
+    currentCategory = document.getElementById("category-select").value;
+    currentMode = document.getElementById("mode-select").value;
+    updateStats();
+    startNextSet();
+  }
+
+  function resetProgress() {
+    if (confirm("LinuC版（全100用語）の習得済みデータと誤答回数履歴をすべてリセットしますか？")) {
+      masteredWords = [];
+      wrongCounts = {};
+      localStorage.removeItem(MASTERED_STORAGE_KEY);
+      localStorage.removeItem(WRONG_COUNTS_STORAGE_KEY);
+      updateStats();
+      if (isWeakListOpen) {
+        renderWeakList();
+      }
+      startNextSet();
+    }
+  }
+
+  function startNextSet() {
+    const targetList = getFilteredList();
+
+    if (currentMode === "weak") {
+      const weakItems = targetList.filter(item => (wrongCounts[item.word] || 0) > 0);
+      if (weakItems.length === 0) {
+        showNoWeakWords();
+        return;
+      }
+      const sortedWeak = shuffle(weakItems).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+      startQuiz(sortedWeak.slice(0, QUESTIONS_PER_ROUND), false);
+      return;
+    }
+
+    const unmastered = targetList.filter(item => !masteredWords.includes(item.word));
+    if (unmastered.length === 0) {
+      showAllComplete();
+      return;
+    }
+
+    const prioritized = shuffle(unmastered).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+    const nextBatch = prioritized.slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  function startFreeRandomSet() {
+    const targetList = getFilteredList();
+    const nextBatch = shuffle(targetList).slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  function startQuiz(words, review = false) {
+    currentQueue = review ? shuffle(words) : words;
+    wrongWords = [];
+    currentIndex = 0;
+    isReviewMode = review;
+    updateStats();
+    document.getElementById("review-badge").style.display = isReviewMode ? "inline-block" : "none";
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    isQuestionAnswered = false;
+    document.getElementById("feedback-area").style.display = "none";
+
+    const q = currentQueue[currentIndex];
+    document.getElementById("progress").textContent = `問題 ${currentIndex + 1} / ${currentQueue.length}`;
+
+    const catBadge = document.getElementById("cat-badge");
+    catBadge.style.display = "inline-block";
+    catBadge.textContent = q.category;
+
+    const wCount = wrongCounts[q.word] || 0;
+    const wrongBadge = document.getElementById("wrong-badge");
+    if (wCount > 0) {
+      wrongBadge.style.display = "inline-block";
+      wrongBadge.textContent = `誤答 ${wCount}回`;
+    } else {
+      wrongBadge.style.display = "none";
+    }
+
+    let askReverse = false;
+    if (currentMode === "reverse") {
+      askReverse = true;
+    } else if (currentMode === "random" || currentMode === "weak") {
+      askReverse = Math.random() < 0.5;
+    }
+
+    const wordEl = document.getElementById("word");
+    let correctAnswer = "";
+    let otherOptions = [];
+
+    const sameCatOthers = wordList.filter(item => item.word !== q.word && item.category === q.category);
+    const diffCatOthers = wordList.filter(item => item.word !== q.word && item.category !== q.category);
+    const orderedDistractors = [...shuffle(sameCatOthers), ...shuffle(diffCatOthers)];
+
+    if (!askReverse) {
+      wordEl.className = "term-mode";
+      wordEl.textContent = q.word;
+      correctAnswer = q.answer;
+      otherOptions = orderedDistractors.map(item => item.answer);
+    } else {
+      wordEl.className = "desc-mode";
+      wordEl.textContent = q.answer;
+      correctAnswer = q.word;
+      otherOptions = orderedDistractors.map(item => item.word);
+    }
+
+    const randomWrongChoices = otherOptions.slice(0, 3);
+    const allChoices = shuffle([correctAnswer, ...randomWrongChoices]);
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+    allChoices.forEach((choice, index) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.dataset.choice = choice;
+      btn.innerHTML = `<span class="key-num">${index + 1}</span><span>${choice}</span>`;
+      btn.onclick = () => checkAnswer(btn, choice, correctAnswer);
+      choicesDiv.appendChild(btn);
+    });
+  }
+  function checkAnswer(selectedBtn, selected, correctAnswer) {
+    if (isQuestionAnswered) return;
+    isQuestionAnswered = true;
+
+    const buttons = document.querySelectorAll(".choice-btn");
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.choice === correctAnswer) {
+        b.classList.add("correct-choice");
+      }
+    });
+
+    const q = currentQueue[currentIndex];
+    const resultEl = document.getElementById("result");
+
+    if (selected === correctAnswer) {
+      resultEl.textContent = "⭕ 正解！";
+      resultEl.style.color = "#2f855a";
+
+      if (!masteredWords.includes(q.word)) {
+        masteredWords.push(q.word);
+        localStorage.setItem(MASTERED_STORAGE_KEY, JSON.stringify(masteredWords));
+        updateStats();
+      }
+    } else {
+      selectedBtn.classList.add("wrong-choice");
+      resultEl.textContent = `❌ 不正解...`;
+      resultEl.style.color = "#c53030";
+      wrongWords.push(q);
+
+      wrongCounts[q.word] = (wrongCounts[q.word] || 0) + 1;
+      localStorage.setItem(WRONG_COUNTS_STORAGE_KEY, JSON.stringify(wrongCounts));
+    }
+
+    document.getElementById("tip-text").textContent = q.tip;
+    const nextBtn = document.getElementById("next-btn");
+    nextBtn.textContent = (currentIndex + 1 < currentQueue.length) ? "次の問題へ ➔ (Enter)" : "結果を見る ➔ (Enter)";
+    document.getElementById("feedback-area").style.display = "block";
+  }
+
+  function goNextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQueue.length) {
+      loadQuestion();
+    } else {
+      finishRound();
+    }
+  }
+
+  function finishRound() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    wordEl.className = "term-mode";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+
+    if (wrongWords.length > 0) {
+      wordEl.textContent = "復習タイム！";
+      document.getElementById("progress").textContent = `残り ${wrongWords.length} 問`;
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `間違えた ${wrongWords.length} 問を復習する (Enter)`;
+      btn.onclick = () => startQuiz(wrongWords, true);
+      choicesDiv.appendChild(btn);
+    } else {
+      if (currentMode === "weak") {
+        wordEl.textContent = "💪 苦手セット完了！";
+        document.getElementById("progress").textContent = "完了";
+        document.getElementById("review-badge").style.display = "none";
+
+        const btn = document.createElement("button");
+        btn.className = "restart-btn";
+        btn.textContent = "もう一度苦手用語を特訓する (Enter)";
+        btn.onclick = () => startNextSet();
+        choicesDiv.appendChild(btn);
+        return;
+      }
+
+      const targetList = getFilteredList();
+      const remaining = targetList.filter(item => !masteredWords.includes(item.word)).length;
+      if (remaining === 0) {
+        showAllComplete();
+        return;
+      }
+
+      wordEl.textContent = "🎉 セットクリア！";
+      document.getElementById("progress").textContent = `残り ${remaining} 用語`;
+      document.getElementById("review-badge").style.display = "none";
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `次の ${Math.min(QUESTIONS_PER_ROUND, remaining)} 問へ進む (Enter)`;
+      btn.onclick = () => startNextSet();
+      choicesDiv.appendChild(btn);
+    }
+  }
+
+  function showNoWeakWords() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    wordEl.className = "term-mode";
+    wordEl.textContent = "✨ 苦手用語はありません！";
+    document.getElementById("progress").textContent = "誤答履歴 0件";
+
+    const btn = document.createElement("button");
+    btn.className = "restart-btn";
+    btn.textContent = "通常モード（用語 → 説明）に戻る (Enter)";
+    btn.onclick = () => {
+      document.getElementById("mode-select").value = "normal";
+      changeFilter();
+    };
+    choicesDiv.appendChild(btn);
+  }
+
+  function showAllComplete() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    const catTitle = currentCategory === "ALL" ? "全100用語" : `【${currentCategory}】`;
+    wordEl.className = "term-mode";
+    wordEl.textContent = `🏆 ${catTitle} コンプリート！`;
+    document.getElementById("progress").textContent = "完了";
+
+    const freeBtn = document.createElement("button");
+    freeBtn.className = "restart-btn";
+    freeBtn.textContent = `この範囲からランダムに ${QUESTIONS_PER_ROUND} 問解く (Enter)`;
+    freeBtn.onclick = () => startFreeRandomSet();
+    choicesDiv.appendChild(freeBtn);
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "sub-btn";
+    resetBtn.textContent = "全記録をリセットして最初からやる";
+    resetBtn.onclick = () => resetProgress();
+    choicesDiv.appendChild(resetBtn);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (isWeakListOpen) return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+
+    if (["1", "2", "3", "4"].includes(e.key) && !isQuestionAnswered) {
+      const idx = parseInt(e.key, 10) - 1;
+      const buttons = document.querySelectorAll(".choice-btn");
+      if (buttons[idx] && !buttons[idx].disabled) {
+        buttons[idx].click();
+      }
+    }
+
+    if (e.key === "Enter" || e.key === " ") {
+      const feedbackArea = document.getElementById("feedback-area");
+      if (feedbackArea.style.display === "block") {
+        e.preventDefault();
+        document.getElementById("next-btn").click();
+        return;
+      }
+
+      const restartBtn = document.querySelector("#choices .restart-btn");
+      if (restartBtn) {
+        e.preventDefault();
+        restartBtn.click();
+      }
+    }
+  });
+
+  updateStats();
+  startNextSet();
+</script>
+
+</body>
+</html>
